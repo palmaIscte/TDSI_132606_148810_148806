@@ -1,4 +1,23 @@
 import json
+from pdb import main
+import segurancaHelper as seg
+from gestorThreads import TemporizadorBloqueio as temporizador, limpar_ecra as clear 
+
+def main():
+    nome = input("Qual é o seu nome? ")
+    passwordPontinhos = seg.pedir_password_com_asteriscos("Digite a sua password: ")
+    passwordHash = seg.criar_hash_password(passwordPontinhos)
+    passwordHash[0]
+    passwordHash[1]
+
+    seg.verificar_password(passwordPontinhos, passwordHash[0], passwordHash[1])
+
+    bloquear = temporizador()
+    bloquear.iniciar_bloqueio(30)
+
+
+
+
 
 def carregar_json(nome):
     try:
@@ -122,3 +141,6 @@ while True:
         
     else:
         print("\nOpção inválida! Tente novamente.")
+
+if __name__ == "__main__":
+    main()
