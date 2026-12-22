@@ -2,6 +2,9 @@ import os
 import json
 import segurancaHelper as seg
 from gestorThreads import TemporizadorBloqueio as temporizador, limpar_ecra as clear 
+from nota import Nota
+from utilizador import Utilizador
+
 
 
 def carregar_json(nome):
@@ -40,11 +43,11 @@ def menu_cofre(input_username, input_palavra_passe, dados):
             print("\n--- Criar Nova Nota ---")
             titulo = input("Título da nota: ")
             conteudo = input("Conteúdo da nota: ")
-            nota = {
-                "titulo_cifrado": seg.cifrar_para_utilizador(titulo, input_palavra_passe, utilizador),
-                "conteudo_cifrado": seg.cifrar_para_utilizador(conteudo, input_palavra_passe, utilizador)
-            }
-            utilizador["notas"].append(nota)
+            titulo_cifrado = seg.cifrar_para_utilizador(titulo, input_palavra_passe, utilizador)
+            conteudo_cifrado = seg.cifrar_para_utilizador(conteudo, input_palavra_passe, utilizador)
+            nota = Nota(titulo_cifrado, conteudo_cifrado)
+            utilizador["notas"].append(nota.to_dict())
+            
             guardar_json("data/cofre.json", dados)
             print("Nota criada e cifrada com sucesso!")  
             input("\nPressione ENTER para voltar ao menu do cofre...")
@@ -99,11 +102,9 @@ while True:
             print("O username já existe. Por favor, escolha outro.")
         else:
             passwordHash = seg.criar_hash_password(palavra_passe)
-            utilizadores[username] = {
-                "hash_password": passwordHash[0],
-                "salt": passwordHash[1],
-                "notas": []
-            }
+            novo = Utilizador(username, passwordHash[0], passwordHash[1])
+            utilizadores[username] = novo.to_dict()
+            
             guardar_json("data/cofre.json", dados)
             print(f"Utilizador {username} registado com sucesso!")
         input("\nPressione ENTER para voltar ao menu principal...")
