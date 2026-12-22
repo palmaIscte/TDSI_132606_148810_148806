@@ -1,3 +1,4 @@
+import os
 import json
 import segurancaHelper as seg
 from gestorThreads import TemporizadorBloqueio as temporizador, limpar_ecra as clear 
@@ -13,6 +14,7 @@ def carregar_json(nome):
         return {"utilizadores": {}}
 
 def guardar_json(nome, dados):
+    os.makedirs("data", exist_ok=True)
     with open(nome, "w") as ficheiro:
         json.dump(dados, ficheiro, indent=4)
 
