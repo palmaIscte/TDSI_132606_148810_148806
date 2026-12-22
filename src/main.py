@@ -47,7 +47,7 @@ def menu_cofre(input_username, input_palavra_passe, dados):
             conteudo_cifrado = seg.cifrar_para_utilizador(conteudo, input_palavra_passe, utilizador)
             nota = Nota(titulo_cifrado, conteudo_cifrado)
             utilizador["notas"].append(nota.to_dict())
-            
+
             guardar_json("data/cofre.json", dados)
             print("Nota criada e cifrada com sucesso!")  
             input("\nPressione ENTER para voltar ao menu do cofre...")
@@ -72,6 +72,23 @@ def menu_cofre(input_username, input_palavra_passe, dados):
         else:
             (print("\nOpção inválida! Tente novamente."))
 
+def registarUtilizador(dados):
+    utilizadores = dados["utilizadores"]
+    print("\n--- Registo de Utilizador ---")
+    username = input("Digite o seu username: ")
+    palavra_passe = seg.pedir_password_com_asteriscos("Digite a sua password: ")
+
+    if username in utilizadores:
+        print("O username já existe. Por favor, escolha outro.")
+    else:
+        passwordHash = seg.criar_hash_password(palavra_passe)
+        novo = Utilizador(username, passwordHash[0], passwordHash[1])
+        utilizadores[username] = novo.to_dict()
+        guardar_json("data/cofre.json", dados)
+        print(f"Utilizador {username} registado com sucesso!")
+    input("\nPressione ENTER para voltar ao menu principal...")
+
+
 
 dados = carregar_json("data/cofre.json")
 utilizadores = dados["utilizadores"]
@@ -94,21 +111,8 @@ while True:
         continue
 
     if selecao == 1:
-        print("\n--- Registo de Utilizador ---")
-        username = input("Digite o seu username: ")
-        palavra_passe = seg.pedir_password_com_asteriscos("Digite a sua password: ")
+        registarUtilizador(dados)
 
-        if username in utilizadores:
-            print("O username já existe. Por favor, escolha outro.")
-        else:
-            passwordHash = seg.criar_hash_password(palavra_passe)
-            novo = Utilizador(username, passwordHash[0], passwordHash[1])
-            utilizadores[username] = novo.to_dict()
-            
-            guardar_json("data/cofre.json", dados)
-            print(f"Utilizador {username} registado com sucesso!")
-        input("\nPressione ENTER para voltar ao menu principal...")
-         
     elif selecao == 2:
         while True:
             if bloqueio.esta_bloqueado():
