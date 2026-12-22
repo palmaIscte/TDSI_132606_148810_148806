@@ -150,7 +150,7 @@ def main():
         try:
             selecao = int(input("""
 ========================================
-PYVAULT: COFRE DIGITAL CLI           
+       PYVAULT: COFRE DIGITAL CLI           
 ======================================== 
 --- MENU PRINCIPAL --- 
 1. Registo de Utilizador 
@@ -181,5 +181,5 @@ if __name__ == "__main__":
         main()
     except (KeyboardInterrupt, EOFError):
         print("\nPrograma terminado.")
-    except (KeyError, TypeError, AttributeError):
+    except (KeyError, TypeError, AttributeError, OSError):
         print("\nErro: os dados do cofre.json estão danificados.")
