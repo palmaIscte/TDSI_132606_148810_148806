@@ -113,8 +113,8 @@ while True:
                 break
             
             print("\n--- Iniciar Sessão ---")
-            input_username = seg.pedir_password_com_asteriscos("Password: ")
-            input_palavra_passe = input("Password: ")
+            input_username = input("Username: ")
+            input_palavra_passe = seg.pedir_password_com_asteriscos("Password: ")
             if input_username in utilizadores and seg.verificar_password(input_palavra_passe, utilizadores[input_username]["hash_password"], utilizadores[input_username]["salt"]):
                 print(f"\nBem-vindo, {input_username}!")
                 contErradas = 0
