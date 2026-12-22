@@ -21,6 +21,19 @@ def guardar_json(nome, dados):
     with open(nome, "w") as ficheiro:
         json.dump(dados, ficheiro, indent=4)
 
+def adicionarNota(dados, username, password):
+    utilizador = dados["utilizadores"][username]
+    print("\n--- Criar Nova Nota ---")
+    titulo = input("Título da nota: ")
+    conteudo = input("Conteúdo da nota: ")
+    titulo_cifrado = seg.cifrar_para_utilizador(titulo, password, utilizador)
+    conteudo_cifrado = seg.cifrar_para_utilizador(conteudo, password, utilizador)
+    nota = Nota(titulo_cifrado, conteudo_cifrado)
+    utilizador["notas"].append(nota.to_dict())
+    guardar_json("data/cofre.json", dados)
+    print("Nota criada e cifrada com sucesso!")
+    input("\nPressione ENTER para voltar ao menu do cofre...")
+
 def menu_cofre(input_username, input_palavra_passe, dados):
     utilizador = dados["utilizadores"][input_username]
     while True:   
@@ -40,19 +53,8 @@ def menu_cofre(input_username, input_palavra_passe, dados):
             continue
     
         if selecao2 == 1:
-            print("\n--- Criar Nova Nota ---")
-            titulo = input("Título da nota: ")
-            conteudo = input("Conteúdo da nota: ")
-            titulo_cifrado = seg.cifrar_para_utilizador(titulo, input_palavra_passe, utilizador)
-            conteudo_cifrado = seg.cifrar_para_utilizador(conteudo, input_palavra_passe, utilizador)
-            nota = Nota(titulo_cifrado, conteudo_cifrado)
-            utilizador["notas"].append(nota.to_dict())
+            adicionarNota(dados, input_username, input_palavra_passe)
 
-            guardar_json("data/cofre.json", dados)
-            print("Nota criada e cifrada com sucesso!")  
-            input("\nPressione ENTER para voltar ao menu do cofre...")
-    
-            
         elif selecao2 == 2:
             print("\n--- As minhas notas ---")
             if len(utilizador["notas"]) > 0:
