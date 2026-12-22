@@ -1,3 +1,14 @@
 {
-    "utilizadores": {}
+    "utilizadores": {
+        "Diogofernandws": {
+            "hash_password": "f50fe37476b454f926f5d0e5f8875ef6ef1b45c396be6ea63f4b6d9891383551",
+            "salt": "66d87cb7d8eb50cc6d2131ba801e66a1",
+            "notas": [
+                {
+                    "titulo_cifrado": "gAAAAABrKrkZ2qqZt9S8VUB8QmWcIFdHDmBzB_c8YOeuiLwcEUzQxXgc-EtXlAnBEJdySx7gANo9i37dTpASG36kkBJnwL0-rwZ4GrBRUyBRVFTTXtw1XAY=",
+                    "conteudo_cifrado": "gAAAAABrKrkZUhwhEut39Wa6OI1-1e6m8cjxRhifKBQxA-vHM7OVXZCy7VdUKDzGXbJSCWJhMmMra2__AysLBAV_EbR91SkwZw=="
+                }
+            ]
+        }
+    }
 }
