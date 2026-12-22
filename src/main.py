@@ -34,6 +34,18 @@ def adicionarNota(dados, username, password):
     print("Nota criada e cifrada com sucesso!")
     input("\nPressione ENTER para voltar ao menu do cofre...")
 
+def listarNotas(dados, username, password):
+    utilizador = dados["utilizadores"][username]
+    print("\n--- As minhas notas ---")
+    if len(utilizador["notas"]) > 0:
+        for nota in utilizador["notas"]:
+            titulo = seg.decifrar_para_utilizador(nota["titulo_cifrado"], password, utilizador)
+            conteudo = seg.decifrar_para_utilizador(nota["conteudo_cifrado"], password, utilizador)
+            print(f"Título: {titulo}\nConteúdo: {conteudo}\n")
+    else:
+        print("Não existem notas secretas.")
+    input("\nPressione ENTER para voltar ao menu do cofre...")
+
 def menu_cofre(input_username, input_palavra_passe, dados):
     utilizador = dados["utilizadores"][input_username]
     while True:   
@@ -56,17 +68,8 @@ def menu_cofre(input_username, input_palavra_passe, dados):
             adicionarNota(dados, input_username, input_palavra_passe)
 
         elif selecao2 == 2:
-            print("\n--- As minhas notas ---")
-            if len(utilizador["notas"]) > 0:
-                for nota in utilizador["notas"]:
-                    titulo = seg.decifrar_para_utilizador(nota["titulo_cifrado"], input_palavra_passe, utilizador)
-                    conteudo = seg.decifrar_para_utilizador(nota["conteudo_cifrado"], input_palavra_passe, utilizador)
-                    print(f"Título: {titulo}\nConteúdo: {conteudo}\n")
-            else:
-                print("Não existem notas secretas.")
-            input("\nPressione ENTER para voltar ao menu do cofre...")
-    
-    
+            listarNotas(dados, input_username, input_palavra_passe)
+
         elif selecao2 == 3:
             print("\nA terminar sessão...")
             return
