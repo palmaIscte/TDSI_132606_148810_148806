@@ -1,22 +1,6 @@
 import json
-from pdb import main
 import segurancaHelper as seg
 from gestorThreads import TemporizadorBloqueio as temporizador, limpar_ecra as clear 
-
-def main():
-    nome = input("Qual é o seu nome? ")
-    passwordPontinhos = seg.pedir_password_com_asteriscos("Digite a sua password: ")
-    passwordHash = seg.criar_hash_password(passwordPontinhos)
-    passwordHash[0]
-    passwordHash[1]
-
-    seg.verificar_password(passwordPontinhos, passwordHash[0], passwordHash[1])
-
-    bloquear = temporizador()
-    bloquear.iniciar_bloqueio(30)
-
-
-
 
 
 def carregar_json(nome):
@@ -24,13 +8,16 @@ def carregar_json(nome):
         with open(nome, "r") as ficheiro:
             return json.load(ficheiro)
     except FileNotFoundError:
-        return {}
+        return {"utilizadores": {}}
+    except ValueError:
+        return {"utilizadores": {}}
 
 def guardar_json(nome, dados):
     with open(nome, "w") as ficheiro:
         json.dump(dados, ficheiro, indent=4)
 
-def menu_cofre(input_username, cofre):
+def menu_cofre(input_username, input_palavra_passe, dados):
+    utilizador = dados["utilizadores"][input_username]
     while True:   
         try:
             selecao2 = int(input(f"""
@@ -51,17 +38,22 @@ def menu_cofre(input_username, cofre):
             print("\n--- Criar Nova Nota ---")
             titulo = input("Título da nota: ")
             conteudo = input("Conteúdo da nota: ")
-            cofre.setdefault(input_username, {})[titulo] = conteudo
-            guardar_json("cofre.json", cofre)
-            print("Nota criada e cifrada com sucesso!")
-            
+            nota = {
+                "titulo_cifrado": seg.cifrar_para_utilizador(titulo, input_palavra_passe, utilizador),
+                "conteudo_cifrado": seg.cifrar_para_utilizador(conteudo, input_palavra_passe, utilizador)
+            }
+            utilizador["notas"].append(nota)
+            guardar_json("data/cofre.json", dados)
+            print("Nota criada e cifrada com sucesso!")  
             input("\nPressione ENTER para voltar ao menu do cofre...")
     
             
         elif selecao2 == 2:
             print("\n--- As minhas notas ---")
-            if cofre.get(input_username, {}):
-                for titulo, conteudo in cofre.get(input_username, {}).items():
+            if len(utilizador["notas"]) > 0:
+                for nota in utilizador["notas"]:
+                    titulo = seg.decifrar_para_utilizador(nota["titulo_cifrado"], input_palavra_passe, utilizador)
+                    conteudo = seg.decifrar_para_utilizador(nota["conteudo_cifrado"], input_palavra_passe, utilizador)
                     print(f"Título: {titulo}\nConteúdo: {conteudo}\n")
             else:
                 print("Não existem notas secretas.")
@@ -76,8 +68,9 @@ def menu_cofre(input_username, cofre):
             (print("\nOpção inválida! Tente novamente."))
 
 
-utilizadores = carregar_json("cofre.json")
-cofre = carregar_json("cofre.json")
+dados = carregar_json("data/cofre.json")
+utilizadores = dados["utilizadores"]
+bloqueio = temporizador()
 contErradas = 0
 
 while True:
@@ -98,25 +91,34 @@ while True:
     if selecao == 1:
         print("\n--- Registo de Utilizador ---")
         username = input("Digite o seu username: ")
-        palavra_passe = input("Digite a sua password: ")
+        palavra_passe = seg.pedir_password_com_asteriscos("Digite a sua password: ")
 
         if username in utilizadores:
             print("O username já existe. Por favor, escolha outro.")
         else:
-            utilizadores[username] = palavra_passe
-            guardar_json("cofre.json", utilizadores)
+            passwordHash = seg.criar_hash_password(palavra_passe)
+            utilizadores[username] = {
+                "hash_password": passwordHash[0],
+                "salt": passwordHash[1],
+                "notas": []
+            }
+            guardar_json("data/cofre.json", dados)
             print(f"Utilizador {username} registado com sucesso!")
         input("\nPressione ENTER para voltar ao menu principal...")
          
     elif selecao == 2:
         while True:
+            if bloqueio.esta_bloqueado():
+                print("\nLogin bloqueado. Aguarde.")
+                break
+            
             print("\n--- Iniciar Sessão ---")
-            input_username = input("Username: ")
+            input_username = seg.pedir_password_com_asteriscos("Password: ")
             input_palavra_passe = input("Password: ")
-            if input_username in utilizadores and utilizadores[input_username] == input_palavra_passe:
+            if input_username in utilizadores and seg.verificar_password(input_palavra_passe, utilizadores[input_username]["hash_password"], utilizadores[input_username]["salt"]):
                 print(f"\nBem-vindo, {input_username}!")
                 contErradas = 0
-                menu_cofre(input_username, cofre) 
+                menu_cofre(input_username, input_palavra_passe, dados) 
                 break
                 
 
@@ -124,7 +126,7 @@ while True:
                 print("\nUsername ou palavra-passe incorretos.")
                 contErradas += 1
                 if contErradas >= 3:
-                    print("\nNúmero máximo de tentativas atingido. A voltar ao menu principal...")
+                    bloqueio.iniciar_bloqueio(30)
                     contErradas = 0
                     break
                 try:
@@ -137,10 +139,9 @@ while True:
 
     elif selecao == 0:
         print("\nSaindo do programa...")
+        bloqueio.parar_forcado()
         break
         
     else:
         print("\nOpção inválida! Tente novamente.")
 
-if __name__ == "__main__":
-    main()

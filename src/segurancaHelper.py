@@ -1,11 +1,10 @@
 import hashlib
-from hmac import digest
-import msvcrt
 import os
 import sys
-import token
 from cryptography.fernet import Fernet
 import base64
+from hmac import digest
+import token
 
 #Gera um salt aleatório e calcula a hash SHA-256 da password com o salt.
 def criar_hash_password(password: str) -> tuple:
